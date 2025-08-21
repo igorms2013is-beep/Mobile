@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulador de Empréstimo – Grupo H</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --brand:#5980a6;     /* azul Grupo H */
+      --accent:#ebb830;    /* amarelo Grupo H */
+      --text:#1f2937;
+      --muted:#6b7280;
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--text);
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+    }
+    header{padding:24px 16px}
+    .wrap{max-width:1100px; margin:0 auto}
+    .brand{display:flex; align-items:center; gap:12px}
+    .brand img{height:44px; width:auto}
+    .brand h1{font-size:clamp(18px, 2.4vw, 24px); margin:0; font-weight:700}
+
+    .grid{
+      display:grid; gap:20px; padding:16px; 
+      grid-template-columns:1fr;
+    }
+    @media (min-width: 860px){
+      .grid{grid-template-columns: 1.1fr .9fr}
+    }
+
+    .card{
+      background:var(--brand);
+      color:#fff; border-radius:var(--radius);
+      padding:20px; box-shadow:0 10px 30px rgba(0,0,0,.06);
+    }
+    .card.light{background:var(--card); color:var(--text)}
+
+    h2{margin:0 0 8px; font-size:clamp(18px, 2.4vw, 22px)}
+    p.lead{margin:0 0 18px; color:#e9eef5; font-size:14px}
+
+    .field{margin:16px 0}
+    label{display:flex; justify-content:space-between; align-items:center; font-weight:700}
+    .hint{color:#e9eef5; font-weight:600; font-size:12px}
+
+    input[type="range"]{width:100%; appearance:none; height:12px; border-radius:10px; background:var(--accent); outline:none}
+    input[type="range"]::-webkit-slider-thumb{appearance:none; width:28px; height:28px; border-radius:50%; background:#fff; border:2px solid var(--brand); cursor:pointer}
+    input[type="range"]::-moz-range-thumb{width:28px; height:28px; border-radius:50%; background:#fff; border:2px solid var(--brand); cursor:pointer}
+
+    .row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+    .pill{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 8px; border-radius:10px; border:0; cursor:pointer; font-weight:700;
+      background:var(--accent); color:var(--brand); transition:transform .06s ease, filter .2s ease;
+    }
+    .pill[aria-pressed="true"]{background:#fff; outline:2px solid #fff; box-shadow:inset 0 0 0 2px var(--accent)}
+    .pill:active{transform:scale(.98)}
+
+    .result{
+      background:var(--card); color:var(--text); border-radius:var(--radius);
+      padding:24px; display:grid; gap:12px; align-content:start;
+    }
+    .result .price{font-size:clamp(28px, 5.5vw, 40px); font-weight:800}
+    .result .tag{display:inline-block; padding:6px 10px; border-radius:999px; font-size:12px; background:#eef2ff; color:#4f46e5; font-weight:700}
+    .result .lines{display:grid; gap:8px; color:var(--muted); font-size:14px}
+
+    .cta{display:flex; flex-direction:column; gap:10px}
+    .btn{
+      width:100%; padding:14px 16px; border-radius:12px; border:0; cursor:pointer; font-weight:800;
+      background:var(--accent); color:var(--brand); box-shadow:0 8px 16px rgba(235,184,48,.25);
+    }
+    .btn.secondary{background:#fff; color:var(--brand); outline:2px dashed var(--accent)}
+
+    footer{padding:24px 16px; text-align:center; color:var(--muted); font-size:12px}
+    .disclaimer{font-style:italic}
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="brand">
+      <!-- Substitua o src abaixo pelo caminho do seu logo (opcional) -->
+      <img src="logo-grupo-h.png" alt="Logo Grupo H" onerror="this.style.display='none'">
+      <h1>Simulador do Trabalhador</h1>
+    </div>
+  </header>
+
+  <main class="wrap grid" id="app">
+
+    <!-- CONTROLES -->
+    <section class="card" aria-labelledby="tit-controles">
+      <h2 id="tit-controles">Faça sua pré‑simulação</h2>
+      <p class="lead">Ajuste o valor e escolha o número de parcelas. Você pode enviar a simulação pelo WhatsApp.</p>
+
+      <div class="field">
+        <label for="valor">
+          <span>Valor do Empréstimo</span>
+          <span class="hint" id="valorOut">R$ 5.000,00</span>
+        </label>
+        <input type="range" id="valor" min="1000" max="10000" step="500" value="5000" aria-describedby="valorOut" />
+      </div>
+
+      <div class="field">
+        <label for="parcelas">Número de Parcelas</label>
+        <div class="row" role="group" aria-label="Escolha o número de parcelas">
+          <button class="pill" data-p="10" aria-pressed="true">10x</button>
+          <button class="pill" data-p="12">12x</button>
+          <button class="pill" data-p="18">18x</button>
+          <button class="pill" data-p="24">24x</button>
+        </div>
+      </div>
+
+      <div class="cta">
+        <button class="btn" id="btnWhats">Enviar simulação no WhatsApp</button>
+        <button class="btn secondary" id="btnCopiar">Copiar resumo</button>
+      </div>
+    </section>
+
+    <!-- RESULTADO -->
+    <aside class="result" aria-live="polite">
+      <span class="tag">Pré‑simulação</span>
+      <div>
+        <div style="color:var(--muted); font-weight:700">Parcela estimada</div>
+        <div class="price" id="parcelaTxt">R$ 0,00</div>
+      </div>
+      <div class="lines">
+        <div><strong>Valor solicitado:</strong> <span id="valorTxt">R$ 5.000,00</span></div>
+        <div><strong>Parcelas:</strong> <span id="parcelasTxt">10x</span></div>
+        <div><strong>Taxa simulada:</strong> 3,5% a.m.</div>
+      </div>
+      <p class="disclaimer">*Os valores são estimativas. A proposta final depende da análise de crédito.</p>
+    </aside>
+
+  </main>
+
+  <footer>
+    <div>WhatsApp: <strong>(11) 97681‑3144</strong></div>
+    <div>E‑mail: <strong>atendimento@grupoh.com.br</strong></div>
+  </footer>
+
+  <script>
+    // Configurações
+    const TAXA = 0.035; // 3,5% a.m.
+    const FONE_WHATS = "5511976813144";
+
+    // Utilidades
+    const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const $ = (sel, ctx=document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+    // Estado
+    let estado = { valor: 5000, parcelas: 10 };
+
+    function calcularParcela(valor, parcelas, taxa){
+      // Fórmula de preço (Tabela Price)
+      return (valor * taxa) / (1 - Math.pow(1 + taxa, -parcelas));
+    }
+
+    function atualizarUI(){
+      $("#valorOut").textContent = fmt.format(estado.valor);
+      $("#valorTxt").textContent = fmt.format(estado.valor);
+      $("#parcelasTxt").textContent = `${estado.parcelas}x`;
+      const p = calcularParcela(estado.valor, estado.parcelas, TAXA);
+      $("#parcelaTxt").textContent = fmt.format(p);
+      // Atualiza seleção visual dos botões
+      $$(".pill").forEach(b=> b.setAttribute("aria-pressed", b.dataset.p==estado.parcelas));
+    }
+
+    function montarResumo(){
+      const p = calcularParcela(estado.valor, estado.parcelas, TAXA);
+      return `Pré‑simulação Grupo H%0A`+
+             `Valor: ${fmt.format(estado.valor)}%0A`+
+             `Parcelas: ${estado.parcelas}x%0A`+
+             `Parcela estimada: ${fmt.format(p)}%0A`+
+             `Taxa considerada: 3,5% a.m.`;
+    }
+
+    // Eventos
+    $("#valor").addEventListener("input", (e)=>{
+      estado.valor = Number(e.target.value);
+      atualizarUI();
+    });
+
+    $$(".pill").forEach(btn => btn.addEventListener("click", ()=>{
+      estado.parcelas = Number(btn.dataset.p);
+      atualizarUI();
+    }));
+
+    $("#btnWhats").addEventListener("click", ()=>{
+      const texto = montarResumo();
+      const url = `https://wa.me/${FONE_WHATS}?text=${texto}`;
+      window.open(url, "_blank");
+    });
+
+    $("#btnCopiar").addEventListener("click", async ()=>{
+      const plain = decodeURIComponent(montarResumo().replaceAll("%0A", "\n"));
+      try{
+        await navigator.clipboard.writeText(plain);
+        alert("Resumo copiado! Cole no WhatsApp para enviar ao cliente.");
+      }catch{
+        alert("Não foi possível copiar automaticamente. Selecione e copie manualmente.");
+      }
+    });
+
+    // Inicializa
+    atualizarUI();
+  </script>
+</body>
+</html>
